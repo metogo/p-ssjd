@@ -1,0 +1,167 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "数数家当 - 物品管理与到期提醒",
+        "navigationBarBackgroundColor": "#F5F3EE",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/login/index",
+      "style": {
+        "navigationBarTitleText": "数数家当 - AI资产管理",
+        "navigationBarBackgroundColor": "#F5F3EE",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/add/index",
+      "style": {
+        "navigationBarTitleText": "AI识别录入资产",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/family/index",
+      "style": {
+        "navigationBarTitleText": "家庭共享资产",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/mine/index",
+      "style": {
+        "navigationBarTitleText": "我的",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/asset-detail/index",
+      "style": {
+        "navigationBarTitleText": "物品详情与日均成本",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/ai-confirm/index",
+      "style": {
+        "navigationBarTitleText": "AI识别结果确认",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/manual-add/index",
+      "style": {
+        "navigationBarTitleText": "手动录入物品",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/family-create/index",
+      "style": {
+        "navigationBarTitleText": "创建家庭",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/family-invite/index",
+      "style": {
+        "navigationBarTitleText": "邀请家庭成员",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/asset-lifecycle/index",
+      "style": {
+        "navigationBarTitleText": "资产状态变更",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/asset-edit/index",
+      "style": {
+        "navigationBarTitleText": "编辑物品信息",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/membership/index",
+      "style": {
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/maintenance-add/index",
+      "style": {
+        "navigationBarTitleText": "添加维护保养记录",
+        "navigationBarBackgroundColor": "#FAFAF8",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/add-expiry/index",
+      "style": {
+        "navigationBarTitleText": "到期提醒 - 保质期管理",
+        "navigationBarBackgroundColor": "#F5F3EE",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/expiry-ocr/index",
+      "style": {
+        "navigationBarTitleText": "拍照识别保质期",
+        "navigationBarBackgroundColor": "#F5F3EE",
+        "navigationBarTextStyle": "black"
+      }
+    },
+    {
+      "path": "pages/stats/index",
+      "style": {
+        "navigationBarTitleText": "家庭资产统计 - 生活成本分析",
+        "navigationBarBackgroundColor": "#F5F3EE",
+        "navigationBarTextStyle": "black",
+        "navigationStyle": "custom"
+      }
+    }
+  ],
+  "tabBar": {
+    "custom": true,
+    "color": "#8A8A8A",
+    "selectedColor": "#3A5A40",
+    "backgroundColor": "#FAFAF8",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "static/icons/tab-dashboard.png",
+        "selectedIconPath": "static/icons/tab-dashboard-active.png"
+      },
+      {
+        "pagePath": "pages/mine/index",
+        "text": "我的",
+        "iconPath": "static/icons/tab-mine.png",
+        "selectedIconPath": "static/icons/tab-mine-active.png"
+      }
+    ]
+  },
+  "globalStyle": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "数数家当",
+    "navigationBarBackgroundColor": "#FAFAF8",
+    "backgroundColor": "#F5F3EE",
+    "lazyCodeLoading": "requiredComponents"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "create-order",
+  "version": "1.0.0",
+  "description": "创建微信支付订单",
+  "main": "index.js",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.97.0",
+    "node-fetch": "^2.7.0",
+    "wx-server-sdk": "^3.0.4"
+  }
+}

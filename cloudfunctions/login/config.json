@@ -1,0 +1,5 @@
+{
+  "timeout": 20,
+  "SUPABASE_URL": "https://sxyqdobrjlxojecgkoqb.supabase.co",
+  "SUPABASE_SERVICE_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN4eXFkb2Jyamx4b2plY2drb3FiIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTc3MjA2OTg0NywiZXhwIjoyMDg3NjQ1ODQ3fQ.N1FxUFzPIVJ3kTrKNS-rH70uU_tlLF7IoMoXZy36zQg"
+}

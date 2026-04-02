@@ -1,0 +1,11 @@
+{
+  "name": "verify-payment",
+  "version": "1.0.0",
+  "description": "验证微信支付并激活VIP会员",
+  "main": "index.js",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.97.0",
+    "node-fetch": "^2.7.0",
+    "wx-server-sdk": "^3.0.4"
+  }
+}
