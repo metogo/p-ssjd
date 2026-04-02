@@ -67,6 +67,7 @@ export const useAuthStore = defineStore('auth', () => {
         } else {
           console.warn('[Auth] Session 恢复失败，需要重新登录', error?.message)
           session.value = null
+          profile.value = null
           uni.removeStorageSync('wuji_logged_in')
           return false
         }
@@ -85,6 +86,8 @@ export const useAuthStore = defineStore('auth', () => {
       profile.value = await profilesApi.get(data.session.user.id)
       return true
     } catch {
+      session.value = null
+      profile.value = null
       uni.removeStorageSync('wuji_logged_in')
       return false
     }
@@ -111,7 +114,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 }, {
   persist: {
-    pick: ['session'],
+    pick: ['session', 'profile'],
     storage: {
       getItem: (key: string) => uni.getStorageSync(key),
       setItem: (key: string, value: string) => uni.setStorageSync(key, value),

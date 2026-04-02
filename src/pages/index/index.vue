@@ -312,11 +312,20 @@
         </view>
       </view>
 
-      <!-- ═══ 资产 Tab 内容 ═══ -->
-      <scroll-view
-        v-if="mainTab === 'asset'"
-        class="asset-list"
-        scroll-y
+      <!-- ═══ Tab 内容区（支持左右滑动切换）═══ -->
+      <swiper
+        class="tab-swiper"
+        :current="tabSwiperCurrent"
+        :duration="280"
+        :disable-touch="swiperTouchDisabled"
+        @change="onTabSwiperChange"
+      >
+        <swiper-item class="tab-swiper-item">
+
+        <!-- ═══ 资产 Tab 内容 ═══ -->
+        <scroll-view
+          class="asset-list"
+          scroll-y
         :refresher-enabled="true"
         :refresher-triggered="refreshing"
         :refresher-threshold="80"
@@ -429,11 +438,13 @@
         <view class="list-bottom-pad" />
       </scroll-view>
 
-      <!-- ═══ 到期 Tab 内容 ═══ -->
-      <scroll-view
-        v-else
-        class="asset-list"
-        scroll-y
+        </swiper-item>
+        <swiper-item class="tab-swiper-item">
+
+        <!-- ═══ 到期 Tab 内容 ═══ -->
+        <scroll-view
+          class="asset-list"
+          scroll-y
         :refresher-enabled="true"
         :refresher-triggered="refreshing"
         :refresher-threshold="80"
@@ -521,6 +532,9 @@
 
         <view class="list-bottom-pad" />
       </scroll-view>
+
+        </swiper-item>
+      </swiper>
     </template>
 
     <!-- 付费墙 -->
@@ -631,6 +645,16 @@ function clearSearch() {
 // 切换 tab 时清空搜索
 function switchMainTab(tab: 'asset' | 'expiry') {
   mainTab.value = tab
+  searchQuery.value = ''
+}
+
+// swiper 联动：计算 current index 及响应滑动切换
+const tabSwiperCurrent = computed(() => mainTab.value === 'asset' ? 0 : 1)
+// 行内左滑（删除手势）期间禁用 swiper touch，避免两种横向手势冲突
+const swiperTouchDisabled = ref(false)
+function onTabSwiperChange(e: any) {
+  const idx = e.detail.current as number
+  mainTab.value = idx === 0 ? 'asset' : 'expiry'
   searchQuery.value = ''
 }
 
@@ -1018,6 +1042,7 @@ function closeAllSwipes(exceptId?: string) {
 }
 
 function onSwipeStart(e: any, id: string) {
+  swiperTouchDisabled.value = true
   const touch = e.touches[0]
   _touchId = id
   _startX = touch.clientX
@@ -1056,6 +1081,7 @@ function onSwipeMove(e: any, id: string) {
 }
 
 function onSwipeEnd(id: string) {
+  swiperTouchDisabled.value = false
   if (_touchId !== id) return
   _touchId = ''
   swipeAnimating[id] = true
@@ -1070,6 +1096,7 @@ function onSwipeEnd(id: string) {
 }
 
 function onSwipeCancel(id: string) {
+  swiperTouchDisabled.value = false
   if (_touchId !== id) return
   _touchId = ''
   swipeAnimating[id] = true
@@ -2202,8 +2229,19 @@ onShareTimeline(() => ({
   font-weight: 500;
 }
 
-.asset-list {
+.tab-swiper {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.tab-swiper-item {
+  height: 100%;
+  overflow: hidden;
+}
+
+.asset-list {
+  height: 100%;
   overflow: hidden;
 }
 
