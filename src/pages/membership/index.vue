@@ -198,8 +198,8 @@ import { onLoad } from '@dcloudio/uni-app'
 import { useMembershipStore, PLAN_PRICES, PLAN_NAMES } from '../../stores/useMembershipStore'
 import { useAssetStore } from '../../stores/useAssetStore'
 import { useAuthStore } from '../../stores/useAuthStore'
-import { cloudApi } from '../../api/cloud'
 import { supabaseRestGet } from '../../api/supabase'
+import { usePayment } from '../../composables/usePayment'
 import RiIcon from '../../components/ui/RiIcon.vue'
 
 declare const wx: any
@@ -218,7 +218,7 @@ onMounted(() => {
   statusBarH.value = info.statusBarHeight ?? 0
 })
 
-const buying = ref(false)
+const { buying, startPayment } = usePayment()
 const showSuccess = ref(false)
 const successPlan = ref('')
 
@@ -328,42 +328,11 @@ function removePromo() {
 }
 
 async function handleBuy() {
-  if (buying.value) return
-  buying.value = true
-  try {
-    const code = promoApplied.value ? promoInput.value.trim().toUpperCase() : undefined
-    const orderRes = await cloudApi.createOrder(selectedPlan.value, authStore.userId!, code)
-    if (orderRes.error || !orderRes.payParams || !orderRes.orderId) {
-      uni.showToast({ title: orderRes.error || '创建订单失败', icon: 'none' })
-      return
-    }
-    await new Promise<void>((resolve, reject) => {
-      wx.requestPayment({ ...orderRes.payParams, success: () => resolve(), fail: (err: any) => reject(err) })
-    })
-    uni.showLoading({ title: '正在激活...', mask: true })
-    const verifyRes = await cloudApi.verifyPayment(orderRes.orderId)
-    uni.hideLoading()
-    if (verifyRes.error) {
-      // 云函数超时/查单延迟时，pay-notify 可能已激活；拉一次会员态避免误报失败
-      await membershipStore.fetchMembership()
-      if (membershipStore.status === 'vip') {
-        successPlan.value = selectedPlan.value
-        showSuccess.value = true
-        uni.vibrateShort({ type: 'heavy' })
-        return
-      }
-      uni.showToast({ title: verifyRes.error, icon: 'none', duration: 3000 })
-      return
-    }
-    await membershipStore.fetchMembership()
+  const code = promoApplied.value ? promoInput.value.trim().toUpperCase() : undefined
+  const ok = await startPayment(selectedPlan.value, code)
+  if (ok) {
     successPlan.value = selectedPlan.value
     showSuccess.value = true
-    uni.vibrateShort({ type: 'heavy' })
-  } catch (err: any) {
-    const msg = err?.errMsg || ''
-    if (!msg.includes('cancel')) uni.showToast({ title: '支付未完成', icon: 'none' })
-  } finally {
-    buying.value = false
   }
 }
 

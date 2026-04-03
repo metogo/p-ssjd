@@ -337,20 +337,27 @@
           <view class="refresher-dot" :class="{ 'dot-spinning': refreshing }"></view>
           <text class="refresher-text">{{ refreshPhrase || '下拉刷新' }}</text>
         </view>
-        <view v-if="assetStore.loading && !assetStore.assets.length" class="skeleton-grid">
+        <view v-if="assetStore.loading || (prevLoggedIn && !authStore.isLoggedIn && !assetStore.assets.length)" class="skeleton-grid">
           <view v-for="i in 4" :key="i" class="skeleton-card" />
         </view>
 
         <view v-else-if="assetStore.priceAssets.length === 0" class="empty-state">
-          <view class="empty-ai-hero">
-            <view class="empty-ai-ring">
-              <text class="empty-ai-icon">✨</text>
+          <view class="empty-fan">
+            <view class="fan-card fan-back2"></view>
+            <view class="fan-card fan-back1"></view>
+            <view class="fan-card fan-front">
+              <view class="fan-thumb"></view>
+              <view class="fan-lines">
+                <view class="fan-line"></view>
+                <view class="fan-line fan-line-short"></view>
+              </view>
+              <view class="fan-bar"></view>
             </view>
           </view>
-          <text class="empty-text">AI 帮你管理每一件物品</text>
-          <text class="empty-sub">拍一张截图，AI 秒级识别商品信息并自动录入</text>
-          <button class="empty-btn empty-btn-ai" @tap="goAdd">📷 AI 识别录入</button>
-          <text class="empty-link" @tap="goManualAdd">或手动录入</text>
+
+          <text class="empty-headline">把家当数起来</text>
+          <text class="empty-desc">AI 拍照识别物品，自动算出每天花了多少</text>
+          <text class="empty-hint">点击下方 + 开始录入</text>
         </view>
 
         <view v-else-if="viewMode === 'card'" class="asset-grid">
@@ -457,15 +464,25 @@
           <text class="refresher-text">{{ refreshPhrase || '下拉刷新' }}</text>
         </view>
         <view v-if="allExpiryItems.length === 0" class="empty-state">
-          <view class="empty-ai-hero">
-            <view class="empty-ai-ring">
-              <text class="empty-ai-icon">⏰</text>
+          <view class="empty-fan">
+            <view class="fan-card fan-back2 fan-expiry-back2"></view>
+            <view class="fan-card fan-back1 fan-expiry-back1"></view>
+            <view class="fan-card fan-front fan-expiry-front">
+              <view class="fan-expiry-badge">
+                <text class="fan-expiry-num">30</text>
+                <text class="fan-expiry-unit">天</text>
+              </view>
+              <view class="fan-lines">
+                <view class="fan-line"></view>
+                <view class="fan-line fan-line-short"></view>
+              </view>
+              <view class="fan-bar fan-bar-warn"></view>
             </view>
           </view>
-          <text class="empty-text">AI 帮你追踪到期日</text>
-          <text class="empty-sub">拍一张保质期照片，AI 自动识别到期日并提前提醒</text>
-          <button class="empty-btn empty-btn-ai" @tap="goExpiryOcr">📷 AI 扫描识别</button>
-          <text class="empty-link" @tap="goAddExpiry">或手动添加</text>
+
+          <text class="empty-headline">追踪每件物品的到期日</text>
+          <text class="empty-desc">AI 扫描保质期，提前提醒避免浪费</text>
+          <text class="empty-hint">点击下方 + 添加到期提醒</text>
         </view>
 
         <view v-else class="expiry-list-view">
@@ -542,7 +559,7 @@
       v-if="showPaywall"
       :scene="paywallScene"
       @close="showPaywall = false"
-      @buy="handlePaywallBuy"
+
     />
   </view>
 </template>
@@ -625,6 +642,9 @@ const mainTab = ref<'asset' | 'expiry'>('asset')
 const viewMode = ref<'card' | 'list'>('card')
 const assetSort = ref<'time' | 'alpha'>('time')
 const expirySort = ref<'time' | 'alpha'>('time')
+
+// 用户曾经登录过（storage 有标志），但本次 checkSession 还未完成时，用来显示骨架屏
+const prevLoggedIn = uni.getStorageSync('wuji_logged_in') === '1'
 
 // ── 搜索状态 ──
 const searchOpen = ref(false)
@@ -983,11 +1003,6 @@ function goExpiryOcr() {
   uni.navigateTo({ url: '/pages/expiry-ocr/index' })
 }
 
-function handlePaywallBuy(plan?: string) {
-  showPaywall.value = false
-  const query = plan ? `?plan=${plan}` : ''
-  uni.navigateTo({ url: `/pages/membership/index${query}` })
-}
 
 function showTabActions() {
   const label = mainTab.value === 'asset' ? '资产' : '到期追踪'
@@ -1337,7 +1352,7 @@ onShareTimeline(() => ({
   background-color: $color-bg-card;
   border-radius: $radius-md;
   padding: 24rpx 24rpx;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  box-shadow: $shadow-flat;
 }
 
 /* ── Feature Icons ── */
@@ -1541,7 +1556,7 @@ onShareTimeline(() => ({
   height: 72rpx;
   gap: 12rpx;
   border: 1.5rpx solid rgba(58,90,64,0.2);
-  box-shadow: 0 2rpx 12rpx rgba(0,0,0,0.06);
+  box-shadow: $shadow-inset;
 }
 
 .search-close-btn {
@@ -1704,7 +1719,7 @@ onShareTimeline(() => ({
   display: flex;
   flex-direction: column;
   justify-content: center;
-  box-shadow: 0 2rpx 16rpx rgba(0, 0, 0, 0.06);
+  box-shadow: $shadow-card;
 }
 
 .stat-card-cpd {
@@ -2063,8 +2078,12 @@ onShareTimeline(() => ({
 
 .main-tab-text {
   font-size: 26rpx;
-  font-weight: 600;
+  font-weight: 500;
   color: $color-text-secondary;
+  transition: font-weight 0.2s, color 0.2s;
+}
+.main-tab.active .main-tab-text {
+  font-weight: 700;
 }
 
 /* Tab 色点 */
@@ -2282,82 +2301,161 @@ onShareTimeline(() => ({
 }
 
 /* ── 空状态 ── */
+/* ══════════════════════════════════════
+   空态 — 叠牌设计
+══════════════════════════════════════ */
 .empty-state {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 80rpx $spacing-page 60rpx;
-  gap: 16rpx;
-}
-
-.empty-ai-hero {
-  margin-bottom: 12rpx;
-}
-.empty-ai-ring {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(196,175,130,0.15) 0%, rgba(212,180,120,0.1) 100%);
-  border: 2rpx solid rgba(196,175,130,0.25);
-  display: flex;
-  align-items: center;
   justify-content: center;
-  animation: ai-float 3s ease-in-out infinite;
-}
-.empty-ai-icon {
-  font-size: 52rpx;
-}
-@keyframes ai-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8rpx); }
+  min-height: 100%;
+  padding: 0 $spacing-page 80rpx;
+  gap: 0;
+  box-sizing: border-box;
 }
 
-.empty-text {
-  font-size: 30rpx;
-  color: $color-text-primary;
-  font-weight: 700;
+/* ── 叠牌容器 ── */
+.empty-fan {
+  position: relative;
+  width: 220rpx;
+  height: 260rpx;
+  margin-bottom: 48rpx;
 }
 
-.empty-sub {
-  font-size: $font-small;
-  color: $color-text-secondary;
-  text-align: center;
-  padding: 0 40rpx;
-  line-height: 1.5;
+.fan-card {
+  position: absolute;
+  width: 200rpx;
+  height: 240rpx;
+  border-radius: 24rpx;
+  top: 0;
+  left: 10rpx;
 }
 
-.empty-btn {
-  background-color: $color-forest;
-  color: $color-mist;
-  border: none;
-  border-radius: $radius-btn;
-  padding: $spacing-sm $spacing-lg;
-  font-size: $font-body;
+/* 后层：moss / sage 色调虚卡 */
+.fan-back2 {
+  background: rgba(163, 177, 138, 0.25);
+  border: 1rpx solid rgba(163, 177, 138, 0.3);
+  transform: rotate(-9deg) translate(-18rpx, 12rpx);
+}
+.fan-back1 {
+  background: rgba(88, 129, 87, 0.18);
+  border: 1rpx solid rgba(88, 129, 87, 0.2);
+  transform: rotate(-3deg) translate(-6rpx, 4rpx);
+}
+
+/* 前层：正卡，有内容骨架 */
+.fan-front {
+  background: $color-bg-card;
+  box-shadow: $shadow-card;
+  border: 1rpx solid rgba(255, 255, 255, 0.92);
+  transform: rotate(3deg);
+  padding: 24rpx 20rpx 20rpx;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+/* 资产卡骨架元素 */
+.fan-thumb {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 12rpx;
+  background: rgba(58, 90, 64, 0.10);
+  align-self: flex-end;
+}
+.fan-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
   margin-top: 8rpx;
-  &::after { border: none; }
 }
-.empty-btn-ai {
-  background: linear-gradient(135deg, #3A5A40 0%, #4A6A4F 100%);
+.fan-line {
+  height: 14rpx;
+  background: rgba(44, 44, 44, 0.08);
+  border-radius: 7rpx;
+  width: 100%;
+}
+.fan-line-short { width: 55%; }
+.fan-bar {
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: rgba(58, 90, 64, 0.15);
+  margin-top: auto;
+  width: 70%;
+}
+.fan-bar-warn { background: rgba(212, 149, 106, 0.25); }
+
+/* 到期卡特有：数字徽章 */
+.fan-expiry-back2 {
+  background: rgba(212, 149, 106, 0.15);
+  border: 1rpx solid rgba(212, 149, 106, 0.2);
+  transform: rotate(-9deg) translate(-18rpx, 12rpx);
+}
+.fan-expiry-back1 {
+  background: rgba(212, 149, 106, 0.1);
+  border: 1rpx solid rgba(212, 149, 106, 0.15);
+  transform: rotate(-3deg) translate(-6rpx, 4rpx);
+}
+.fan-expiry-front {
+  border-left: 5rpx solid rgba(212, 149, 106, 0.5) !important;
+}
+.fan-expiry-badge {
+  display: flex;
+  align-items: baseline;
+  gap: 4rpx;
+}
+.fan-expiry-num {
+  font-size: 52rpx;
+  font-weight: 800;
+  color: rgba(212, 149, 106, 0.5);
+  line-height: 1;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.03em;
+}
+.fan-expiry-unit {
+  font-size: 20rpx;
+  color: rgba(212, 149, 106, 0.5);
   font-weight: 600;
 }
 
-.empty-link {
-  font-size: 24rpx;
-  color: $color-text-secondary;
-  text-decoration: underline;
-  margin-top: 4rpx;
-  &:active { opacity: 0.6; }
+/* ── 文案区 ── */
+.empty-headline {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: $color-text-primary;
+  letter-spacing: -0.01em;
+  margin-bottom: 12rpx;
 }
+
+.empty-desc {
+  font-size: $font-small;
+  color: $color-text-secondary;
+  text-align: center;
+  line-height: 1.6;
+  padding: 0 20rpx;
+  letter-spacing: 0.02em;
+}
+
+.empty-hint {
+  font-size: 22rpx;
+  color: $color-text-hint;
+  margin-top: 24rpx;
+  letter-spacing: 0.02em;
+}
+
+/* ── 旧样式清理（保留名称兼容性）── */
+.empty-body, .empty-actions, .empty-cta,
+.empty-or-row, .or-line, .or-text, .empty-manual,
+.empty-ai-hero, .empty-ai-ring, .empty-ai-icon,
+.empty-text, .empty-sub, .empty-btn, .empty-btn-ai, .empty-link { display: none; }
 
 /* ── 列表视图 ── */
 .asset-list-view {
   padding: 0 $spacing-page;
   display: flex;
   flex-direction: column;
-  gap: 12rpx;
+  gap: 16rpx;
   background-color: transparent;
 }
 
@@ -2370,10 +2468,11 @@ onShareTimeline(() => ({
   display: flex;
   align-items: center;
   gap: $spacing-md;
-  padding: 22rpx 24rpx;
+  padding: 24rpx 28rpx;
   background-color: $color-bg-card;
   border-radius: $radius-card;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow: $shadow-card;
   transition: transform 0.1s;
 
   &:active { transform: scale(0.98); }
@@ -2447,9 +2546,11 @@ onShareTimeline(() => ({
   gap: 4rpx;
 }
 .list-item-cpd {
-  font-size: 26rpx;
+  font-size: 28rpx;
   color: $color-forest;
-  font-weight: 600;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.02em;
 }
 .list-item-price {
   font-size: 20rpx;
@@ -2464,9 +2565,25 @@ onShareTimeline(() => ({
   gap: 16rpx;
 }
 /* ── 左滑删除 ── */
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(14rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
 .swipe-wrapper {
   overflow: hidden;
   border-radius: $radius-card;
+  animation: fadeSlideUp 0.32s ease both;
+
+  &:nth-child(1)  { animation-delay: 0ms; }
+  &:nth-child(2)  { animation-delay: 45ms; }
+  &:nth-child(3)  { animation-delay: 90ms; }
+  &:nth-child(4)  { animation-delay: 135ms; }
+  &:nth-child(5)  { animation-delay: 180ms; }
+  &:nth-child(6)  { animation-delay: 215ms; }
+  &:nth-child(7)  { animation-delay: 240ms; }
+  &:nth-child(8)  { animation-delay: 260ms; }
+  &:nth-child(n+9){ animation-delay: 275ms; }
 }
 .swipe-track {
   display: flex;
@@ -2500,10 +2617,11 @@ onShareTimeline(() => ({
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 28rpx 28rpx;
+  padding: 28rpx;
   background-color: $color-bg-card;
   border-radius: $radius-card;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  border: 1rpx solid rgba(255, 255, 255, 0.88);
+  box-shadow: $shadow-card;
   border-left: 6rpx solid #A3B18A;
   &.urgency-warning { border-left-color: #D4B06A; }
   &.urgency-danger { border-left-color: #D4956A; }
@@ -2542,10 +2660,12 @@ onShareTimeline(() => ({
   align-items: flex-end;
 }
 .ec-days-num {
-  font-size: 40rpx;
+  font-size: 44rpx;
   font-weight: 800;
   color: $color-text-primary;
   line-height: 1.1;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.03em;
 }
 .urgency-danger .ec-days-num,
 .urgency-expired .ec-days-num { color: #C97C6D; }

@@ -112,7 +112,7 @@
           </view>
 
           <view v-if="ocrDone" class="conf-indicator">
-            <text class="conf-icon">{{ overallConfidence === 'high' ? '✅' : '⚠️' }}</text>
+            <view class="conf-dot" :class="overallConfidence === 'high' ? 'conf-dot-ok' : 'conf-dot-warn'"></view>
             <text class="conf-label">识别置信度：{{ overallConfidence === 'high' ? '高' : '低，建议核对' }}</text>
           </view>
         </template>
@@ -297,7 +297,7 @@
                   type="digit"
                   placeholder="0"
                 />
-                <text v-if="ocrDone && form.priceConf === 'low'" class="ncc-price-warn">⚠️</text>
+                <text v-if="ocrDone && form.priceConf === 'low'" class="ncc-price-warn"></text>
               </view>
             </view>
 
@@ -308,7 +308,7 @@
                 <picker mode="date" :value="form.purchaseDate" @change="onDateChange">
                   <view class="ncc-detail-value" :class="{ 'ncc-placeholder': !form.purchaseDate }">
                     {{ form.purchaseDate || '点击选择' }}
-                    <text v-if="ocrDone && form.dateConf === 'low'" class="ncc-detail-warn">⚠️</text>
+                    <text v-if="ocrDone && form.dateConf === 'low'" class="ncc-detail-warn"></text>
                   </view>
                 </picker>
               </view>
@@ -381,7 +381,7 @@
       v-if="showPaywall"
       :scene="paywallScene"
       @close="showPaywall = false"
-      @buy="handlePaywallBuy"
+
     />
 
     <!-- 订单截图示例说明 -->
@@ -515,9 +515,11 @@ const nlParsing = ref(false)
 const nlParseDone = ref(false)
 const nlPlaceholder = '例如：去年3月花了3000买了个iPad Pro'
 const nlExamples = [
-  '去年3月花了3000买了个iPad Pro',
-  '上个月买了双Nike跑鞋，花了899',
+  '去年3月花了3000买了个iPad Pro，用了快两年了',
+  '上个月买了双Nike跑鞋，花了899，预计穿3年',
   '前年双十一买的戴森吸尘器，大概2500',
+  '2022年买的索尼降噪耳机 WH-1000XM5，3299，现在还在用',
+  '今年618入手了小米扫地机器人，1999，家里用的',
 ]
 
 // ── 批量识别 ──
@@ -705,8 +707,11 @@ const showConfirmCard = computed(() => {
 
 function switchEntryMode(mode: 'ocr' | 'text') {
   if (recognizing.value || nlParsing.value) return
+  // 从已完成的 NL 解析切回 OCR 时，清空 NL 填入的数据，避免污染 OCR 确认卡片
+  if (mode === 'ocr' && nlParseDone.value) {
+    resetNlParse()
+  }
   entryMode.value = mode
-  if (mode === 'ocr') nlParseDone.value = false
 }
 
 function handleUploadTap() {
@@ -1022,11 +1027,6 @@ function validate(): boolean {
   return !errors.name && !errors.price
 }
 
-function handlePaywallBuy(plan?: string) {
-  showPaywall.value = false
-  const query = plan ? `?plan=${plan}` : ''
-  uni.navigateTo({ url: `/pages/membership/index${query}` })
-}
 
 async function handleSubmit() {
   if (!validate()) {
@@ -1346,7 +1346,7 @@ onShareTimeline(() => ({
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.7);
   border: 1rpx solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  box-shadow: $shadow-flat;
 }
 .ocr-example-close-hover {
   background: rgba(0, 0, 0, 0.04);
@@ -1671,7 +1671,14 @@ onShareTimeline(() => ({
   background-color: $color-bg-card;
   border-radius: $radius-md;
 }
-.conf-icon { font-size: 28rpx; }
+.conf-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.conf-dot-ok   { background-color: $color-sage; }
+.conf-dot-warn { background-color: #D4956A; }
 .conf-label {
   font-size: $font-small;
   color: $color-text-secondary;
@@ -2343,9 +2350,13 @@ onShareTimeline(() => ({
   font-variant-numeric: tabular-nums;
 }
 .ncc-price-warn {
-  font-size: 24rpx;
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background-color: #D4956A;
   flex-shrink: 0;
-  margin-left: 4rpx;
+  margin-left: 8rpx;
+  align-self: center;
 }
 
 /* ── 详情网格 ── */
@@ -2393,7 +2404,14 @@ onShareTimeline(() => ({
   &.ncc-placeholder { color: $color-text-secondary; font-weight: 400; font-size: 24rpx; }
 }
 .ncc-detail-warn {
-  font-size: 20rpx;
+  display: inline-block;
+  width: 8rpx;
+  height: 8rpx;
+  border-radius: 50%;
+  background-color: #D4956A;
+  margin-left: 6rpx;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 .ncc-detail-editable {
   display: flex;

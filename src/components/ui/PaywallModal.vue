@@ -1,251 +1,277 @@
 <template>
   <view class="paywall-mask" @tap="$emit('close')">
     <view class="paywall-modal" @tap.stop>
-      <!-- 顶部装饰光带 -->
-      <view class="pw-glow"></view>
+      <view class="pw-top-line"></view>
 
       <!-- 图标 -->
-      <view class="pw-badge">
-        <view class="pw-star">
-          <view class="star-center"></view>
-          <view class="star-ray r1"></view>
-          <view class="star-ray r2"></view>
-          <view class="star-ray r3"></view>
-          <view class="star-ray r4"></view>
-        </view>
+      <view class="pw-icon">
+        <text class="pw-icon-sym">✦</text>
       </view>
 
+      <!-- 标题 + 副标题 -->
       <text class="pw-title">{{ info.title }}</text>
-      <text class="pw-desc">{{ info.desc }}</text>
+      <text class="pw-sub">终身会员 · 一次买断永久用</text>
 
-      <!-- 权益亮点 -->
-      <view class="pw-perks">
-        <view class="pw-perk" v-for="(perk, i) in perks" :key="i">
-          <view class="pw-perk-dot"></view>
-          <text class="pw-perk-text">{{ perk }}</text>
+      <!-- 价格 -->
+      <view class="pw-price">
+        <text class="pw-cur">¥</text>
+        <text class="pw-num">{{ priceInt }}</text>
+        <text class="pw-dec">.{{ priceDec }}</text>
+      </view>
+      <text class="pw-price-note">一次付款，不自动续费</text>
+
+      <!-- 功能小标签 -->
+      <view class="pw-tags">
+        <view class="pw-tag" v-for="t in tags" :key="t">
+          <text class="pw-tag-text">{{ t }}</text>
         </view>
       </view>
 
-      <view class="pw-btns">
-        <button class="pw-btn pw-btn-lifetime" hover-class="none" @tap="handleBuy('lifetime')">
-          <text class="pw-btn-text">终身会员 ¥{{ lifetimePrice }} · 一次买断</text>
-          <text class="pw-btn-sub">限时特惠</text>
-        </button>
-      </view>
+      <!-- CTA -->
+      <button
+        class="pw-cta"
+        :class="{ 'pw-cta--success': paySuccess }"
+        hover-class="none"
+        :disabled="buying"
+        @tap="handleBuy"
+      >
+        <text v-if="paySuccess" class="pw-cta-text">已解锁 ✓</text>
+        <text v-else-if="buying" class="pw-cta-text">支付中...</text>
+        <text v-else class="pw-cta-text">立即解锁</text>
+        <view v-if="!buying && !paySuccess" class="pw-shimmer"></view>
+      </button>
 
-      <text class="pw-dismiss" @tap="$emit('close')">以后再说</text>
+      <text v-if="!buying" class="pw-skip" @tap="$emit('close')">以后再说</text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useMembershipStore, PLAN_PRICES, type PaywallScene } from '../../stores/useMembershipStore'
+import { usePayment } from '../../composables/usePayment'
 
 const props = defineProps<{ scene: PaywallScene }>()
-const emit = defineEmits<{ close: []; buy: [plan: 'lifetime'] }>()
+const emit = defineEmits<{ close: [] }>()
 
 const membershipStore = useMembershipStore()
 const info = computed(() => membershipStore.getPaywallInfo(props.scene))
 
 const lifetimePrice = computed(() => (PLAN_PRICES.lifetime / 100).toFixed(1))
+const priceInt = computed(() => lifetimePrice.value.split('.')[0])
+const priceDec = computed(() => lifetimePrice.value.split('.')[1])
 
-const perks = computed(() => {
-  return ['无限录入物品', 'AI 识别不限次', '到期提醒无上限', '家庭共享空间']
-})
+const tags = ['无限录入物品', 'AI 识别不限次', '到期提醒无上限', '物品封面图', '维护保养记录']
 
-function handleBuy(plan: 'lifetime') {
-  emit('buy', plan)
+const { buying, startPayment } = usePayment()
+const paySuccess = ref(false)
+
+async function handleBuy() {
+  const ok = await startPayment('lifetime')
+  if (ok) {
+    paySuccess.value = true
+    setTimeout(() => emit('close'), 1500)
+  }
 }
 </script>
 
 <style lang="scss" scoped>
-$vip-gold: #C4A46D;
-$vip-gold-light: #E8D5A8;
+$gold:   #C4943A;
+$gold-l: #E8C87A;
 
 .paywall-mask {
   position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(0, 0, 0, 0.55);
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 99999;
-  animation: maskFadeIn 0.2s ease-out;
+  animation: maskIn 0.18s ease-out;
 }
 
-@keyframes maskFadeIn {
+@keyframes maskIn {
   from { opacity: 0; }
   to   { opacity: 1; }
 }
 
 .paywall-modal {
-  width: 84%;
-  max-width: 640rpx;
-  background: $color-bg-card;
-  border-radius: 36rpx;
-  padding: 0 40rpx 44rpx;
+  width: 82%;
+  max-width: 620rpx;
+  background: #FAFAF8;
+  border-radius: 32rpx;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: pwSlideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
-  overflow: hidden;
-  position: relative;
+  padding: 0 40rpx 40rpx;
+  animation: modalIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes pwSlideUp {
-  from { transform: translateY(80rpx) scale(0.95); opacity: 0; }
-  to   { transform: translateY(0) scale(1);        opacity: 1; }
+@keyframes modalIn {
+  from { transform: translateY(50rpx) scale(0.96); opacity: 0; }
+  to   { transform: none; opacity: 1; }
 }
 
-.pw-glow {
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 6rpx;
-  background: linear-gradient(90deg, transparent, $vip-gold, $vip-gold-light, $vip-gold, transparent);
+/* 顶部金色细线 */
+.pw-top-line {
+  width: 100%;
+  height: 4rpx;
+  background: linear-gradient(90deg, transparent, $gold, $gold-l, $gold, transparent);
+  margin-bottom: 36rpx;
+  margin-left: -80rpx;
+  margin-right: -80rpx;
+  width: calc(100% + 80rpx);
 }
 
-.pw-badge {
-  width: 96rpx;
-  height: 96rpx;
+/* 图标 */
+.pw-icon {
+  width: 72rpx;
+  height: 72rpx;
   border-radius: 50%;
-  background: linear-gradient(135deg, $vip-gold, $vip-gold-light);
+  background: linear-gradient(135deg, $gold, $gold-l);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-top: 48rpx;
-  margin-bottom: 24rpx;
-  box-shadow: 0 8rpx 32rpx rgba(196, 164, 109, 0.3);
+  box-shadow: 0 6rpx 28rpx rgba(196, 148, 58, 0.4);
+  margin-bottom: 20rpx;
 }
 
-.pw-star {
-  position: relative;
-  width: 36rpx;
-  height: 36rpx;
+.pw-icon-sym {
+  font-size: 30rpx;
+  color: #fff;
+  font-weight: 800;
 }
-.star-center {
-  position: absolute;
-  top: 50%; left: 50%;
-  width: 12rpx; height: 12rpx;
-  background: #fff;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
-.star-ray {
-  position: absolute;
-  top: 50%; left: 50%;
-  width: 4rpx; height: 16rpx;
-  background: #fff;
-  border-radius: 2rpx;
-  transform-origin: center center;
-}
-.r1 { transform: translate(-50%, -50%) rotate(0deg) translateY(-6rpx); }
-.r2 { transform: translate(-50%, -50%) rotate(90deg) translateY(-6rpx); }
-.r3 { transform: translate(-50%, -50%) rotate(45deg) translateY(-6rpx); }
-.r4 { transform: translate(-50%, -50%) rotate(135deg) translateY(-6rpx); }
 
+/* 标题 */
 .pw-title {
-  font-size: 36rpx;
-  font-weight: 700;
-  color: $color-text-primary;
-  margin-bottom: 12rpx;
+  font-size: 38rpx;
+  font-weight: 800;
+  color: #1C1408;
   text-align: center;
+  margin-bottom: 8rpx;
 }
 
-.pw-desc {
-  font-size: 26rpx;
-  color: $color-text-secondary;
+.pw-sub {
+  font-size: 23rpx;
+  color: #AAA;
   text-align: center;
-  line-height: 1.6;
   margin-bottom: 28rpx;
-  padding: 0 8rpx;
 }
 
-.pw-perks {
-  width: 100%;
+/* 价格 */
+.pw-price {
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 6rpx;
+}
+
+.pw-cur {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: $gold;
+  margin-bottom: 10rpx;
+  margin-right: 2rpx;
+}
+
+.pw-num {
+  font-size: 88rpx;
+  font-weight: 900;
+  color: $gold;
+  line-height: 1;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.04em;
+}
+
+.pw-dec {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: $gold;
+  margin-bottom: 8rpx;
+  letter-spacing: -0.02em;
+}
+
+.pw-price-note {
+  font-size: 22rpx;
+  color: #BBB;
+  margin-bottom: 28rpx;
+}
+
+/* 功能徽章 */
+.pw-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 12rpx 0;
-  padding: 20rpx 24rpx;
-  border-radius: $radius-card;
-  background: rgba(196, 164, 109, 0.06);
+  gap: 10rpx;
+  justify-content: center;
   margin-bottom: 32rpx;
 }
 
-.pw-perk {
-  width: 50%;
-  display: flex;
-  align-items: center;
-  gap: 10rpx;
+.pw-tag {
+  background: rgba(196, 148, 58, 0.09);
+  border: 1rpx solid rgba(196, 148, 58, 0.22);
+  border-radius: 20rpx;
+  padding: 7rpx 18rpx;
 }
 
-.pw-perk-dot {
-  width: 10rpx;
-  height: 10rpx;
-  border-radius: 50%;
-  background: $vip-gold;
-  flex-shrink: 0;
-}
-
-.pw-perk-text {
-  font-size: 23rpx;
-  color: $color-text-primary;
+.pw-tag-text {
+  font-size: 22rpx;
+  color: #8A6614;
   font-weight: 500;
 }
 
-.pw-btns {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 16rpx;
-}
-
-.pw-btn {
+/* CTA */
+.pw-cta {
   width: 100%;
   height: 92rpx;
-  border-radius: $radius-btn;
+  border-radius: 46rpx;
   border: none;
+  background: linear-gradient(135deg, $gold, #D4A840);
+  box-shadow: 0 8rpx 28rpx rgba(196, 148, 58, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  margin: 0;
-  text-align: center;
   position: relative;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+  padding: 0;
 
   &::after { border: none; }
   &:active { transform: scale(0.98); }
 }
 
-.pw-btn-lifetime {
-  background: linear-gradient(135deg, $vip-gold, #D4B87A);
-  box-shadow: 0 6rpx 24rpx rgba(196, 164, 109, 0.35);
+.pw-cta--success {
+  background: linear-gradient(135deg, #4CAF50, #66BB6A) !important;
+  box-shadow: 0 8rpx 28rpx rgba(76, 175, 80, 0.35) !important;
 }
 
-.pw-btn-text {
-  font-size: 30rpx;
-  font-weight: 700;
+.pw-cta-text {
+  font-size: 32rpx;
+  font-weight: 800;
   color: #fff;
+  letter-spacing: 0.04em;
+  position: relative;
+  z-index: 1;
 }
 
-.pw-btn-sub {
+.pw-shimmer {
   position: absolute;
-  top: -14rpx;
-  right: 20rpx;
-  font-size: 18rpx;
-  font-weight: 600;
-  color: #fff;
-  background: $color-forest;
-  padding: 4rpx 14rpx;
-  border-radius: 16rpx;
-  line-height: 1.4;
+  top: 0; left: 0;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  animation: shimmerSlide 3s ease-in-out infinite;
+  pointer-events: none;
 }
 
-.pw-dismiss {
-  margin-top: 28rpx;
-  font-size: 24rpx;
-  color: $color-text-secondary;
-  padding: 8rpx 20rpx;
-  opacity: 0.7;
+@keyframes shimmerSlide {
+  0%   { transform: translateX(-200%); }
+  40%  { transform: translateX(350%); }
+  100% { transform: translateX(350%); }
+}
+
+.pw-skip {
+  font-size: 25rpx;
+  color: #CCC;
+  padding: 4rpx 20rpx;
 }
 </style>

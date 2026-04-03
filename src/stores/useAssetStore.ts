@@ -115,8 +115,12 @@ export const useAssetStore = defineStore('asset', () => {
   async function clearAllAssets(): Promise<void> {
     const authStore = useAuthStore()
     if (!authStore.userId) return
-    await assetsApi.softDeleteByUser(authStore.userId)
-    assets.value = []
+    // 只删除有价格的资产，保留纯到期追踪记录（expiry_date 但无 purchase_price）
+    const ids = assets.value.filter(a => hasPrice(a)).map(a => a.id)
+    if (!ids.length) return
+    await assetsApi.softDeleteByIds(ids)
+    const idSet = new Set(ids)
+    assets.value = assets.value.filter(a => !idSet.has(a.id))
   }
 
   async function clearExpiryAssets(ids: string[]): Promise<void> {

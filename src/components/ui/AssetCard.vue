@@ -121,14 +121,21 @@ const statusLabel = computed(() => statusMap[props.asset.status]?.label ?? '在�
 <style lang="scss" scoped>
 .asset-card {
   border-radius: $radius-card;
-  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.06);
-  padding: 20rpx;
-  padding-bottom: 16rpx;
+  box-shadow: $shadow-card;
+  border: 1rpx solid rgba(255, 255, 255, 0.9);
+  padding: 24rpx;
+  padding-bottom: 18rpx;
   display: flex;
   flex-direction: column;
-  gap: 14rpx;
+  gap: 16rpx;
   background-color: #FAFAF8;
+  animation: cardIn 0.3s ease both;
   &:active { transform: scale(0.97); transition: transform 0.1s ease; }
+}
+
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(12rpx); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 .card-row {
@@ -212,8 +219,8 @@ const statusLabel = computed(() => statusMap[props.asset.status]?.label ?? '在�
 }
 
 .status-dot {
-  width: 12rpx;
-  height: 12rpx;
+  width: 10rpx;
+  height: 10rpx;
   border-radius: 50%;
   flex-shrink: 0;
 }
@@ -225,13 +232,20 @@ const statusLabel = computed(() => statusMap[props.asset.status]?.label ?? '在�
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
+  letter-spacing: 0.02em;
 }
 
 .text-cpd {
-  font-size: 26rpx;
-  color: $color-text-secondary;
-  font-weight: 500;
-  &.text-expiry { color: #D4956A; font-weight: 600; }
+  font-size: 28rpx;
+  color: $color-forest;
+  font-weight: 700;
+  font-feature-settings: "tnum";
+  letter-spacing: -0.02em;
+  &.text-expiry {
+    color: #D4956A;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
 }
 
 /* ── 底部生命进度 ── */
@@ -244,7 +258,7 @@ const statusLabel = computed(() => statusMap[props.asset.status]?.label ?? '在�
 
 .progress-track {
   flex: 1;
-  height: 8rpx;
+  height: 6rpx;
   background-color: #EDEBE6;
   border-radius: 4rpx;
   overflow: hidden;
@@ -258,7 +272,8 @@ const statusLabel = computed(() => statusMap[props.asset.status]?.label ?? '在�
 
 .life-label {
   font-size: 20rpx;
-  font-weight: 600;
+  font-weight: 700;
+  font-feature-settings: "tnum";
   flex-shrink: 0;
   min-width: 48rpx;
   text-align: right;

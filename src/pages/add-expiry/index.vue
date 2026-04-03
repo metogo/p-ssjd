@@ -63,7 +63,10 @@
         />
         <view class="nl-input-footer">
           <text class="nl-char-count">{{ nlText.length }}/200</text>
-          <text class="voice-hint">键盘左下角可切语音</text>
+          <view class="nl-footer-right">
+            <text v-if="nlText" class="nl-clear-btn" @tap="nlText = ''">清空</text>
+            <text v-else class="voice-hint">键盘左下角可切语音</text>
+          </view>
         </view>
 
         <view class="nl-examples" v-if="!nlText">
@@ -156,7 +159,7 @@
       v-if="showPaywall"
       :scene="paywallScene"
       @close="showPaywall = false"
-      @buy="handlePaywallBuy"
+
     />
   </view>
 </template>
@@ -249,11 +252,6 @@ function resetNlParse() {
   nlResult.remindDays = '30'
 }
 
-function handlePaywallBuy(plan?: string) {
-  showPaywall.value = false
-  const query = plan ? `?plan=${plan}` : ''
-  uni.navigateTo({ url: `/pages/membership/index${query}` })
-}
 
 async function handleNlSubmit() {
   if (!nlCanSubmit.value || submitting.value) return
@@ -540,6 +538,17 @@ onShareTimeline(() => ({
 .nl-char-count {
   font-size: 20rpx;
   color: $color-text-secondary;
+}
+.nl-footer-right {
+  display: flex;
+  align-items: center;
+}
+.nl-clear-btn {
+  font-size: 22rpx;
+  color: $color-forest;
+  font-weight: 500;
+  padding: 4rpx 8rpx;
+  &:active { opacity: 0.6; }
 }
 .voice-hint {
   font-size: 20rpx;

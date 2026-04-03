@@ -243,7 +243,7 @@
       </view>
     </template>
 
-    <PaywallModal v-if="showPaywall" scene="expiry_limit" @close="showPaywall = false" @buy="handlePaywallBuy" />
+    <PaywallModal v-if="showPaywall" scene="expiry_limit" @close="showPaywall = false" />
   </view>
 </template>
 
@@ -424,11 +424,6 @@ function onManufactureDateChange(item: ConfirmItem, newDate: string) {
   }
 }
 
-function handlePaywallBuy(plan?: string) {
-  showPaywall.value = false
-  const query = plan ? `?plan=${plan}` : ''
-  uni.navigateTo({ url: `/pages/membership/index${query}` })
-}
 
 async function handleSave() {
   if (saving.value) return
