@@ -65,7 +65,6 @@ describe('useAuthStore — computed', () => {
     store.profile = null
     expect(store.userId).toBe('')
   })
-
   it('displayName：返回 profile.display_name', () => {
     const store = useAuthStore()
     store.profile = { id: '1', display_name: '张三' } as any
@@ -98,9 +97,10 @@ describe('useAuthStore — checkSession', () => {
     expect(result).toBe(true)
     expect(store.session?.access_token).toBe('new-tok')
     expect(store.profile?.id).toBe('user-1')
+    expect(store.sessionChecked).toBe(true)
   })
 
-  it('SDK 无 session，且无持久化 token → 返回 false', async () => {
+  it('SDK 无 session，且无持久化 token → 返回 false，sessionChecked=true', async () => {
     const store = useAuthStore()
     store.session = null
     mockGetSession.mockResolvedValue({ data: { session: null } })
@@ -109,6 +109,7 @@ describe('useAuthStore — checkSession', () => {
 
     expect(result).toBe(false)
     expect(store.isLoggedIn).toBe(false)
+    expect(store.sessionChecked).toBe(true)
   })
 
   it('session 恢复失败时，清空 session 和 profile', async () => {

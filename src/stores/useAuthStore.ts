@@ -9,6 +9,7 @@ export const useAuthStore = defineStore('auth', () => {
   const session = ref<{ access_token: string; refresh_token: string } | null>(null)
   const profile = ref<Profile | null>(null)
   const loading = ref(false)
+  const sessionChecked = ref(false)
 
   const isLoggedIn = computed(() => !!session.value && !!profile.value)
   const userId = computed(() => profile.value?.id ?? '')
@@ -43,6 +44,7 @@ export const useAuthStore = defineStore('auth', () => {
       } else {
         profile.value = await profilesApi.get(loginResult.user.id)
       }
+      sessionChecked.value = true
     } finally {
       loading.value = false
     }
@@ -69,12 +71,14 @@ export const useAuthStore = defineStore('auth', () => {
           session.value = null
           profile.value = null
           uni.removeStorageSync('wuji_logged_in')
+          sessionChecked.value = true
           return false
         }
       }
 
       if (!data.session) {
         uni.removeStorageSync('wuji_logged_in')
+        sessionChecked.value = true
         return false
       }
 
@@ -84,11 +88,13 @@ export const useAuthStore = defineStore('auth', () => {
       }
       uni.setStorageSync('wuji_logged_in', '1')
       profile.value = await profilesApi.get(data.session.user.id)
+      sessionChecked.value = true
       return true
     } catch {
       session.value = null
       profile.value = null
       uni.removeStorageSync('wuji_logged_in')
+      sessionChecked.value = true
       return false
     }
   }
@@ -110,6 +116,7 @@ export const useAuthStore = defineStore('auth', () => {
   return {
     session, profile, loading,
     isLoggedIn, userId, displayName,
+    sessionChecked,
     loginWithWeChat, checkSession, logout, updateDisplayName,
   }
 }, {

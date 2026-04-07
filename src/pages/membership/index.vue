@@ -202,8 +202,6 @@ import { supabaseRestGet } from '../../api/supabase'
 import { usePayment } from '../../composables/usePayment'
 import RiIcon from '../../components/ui/RiIcon.vue'
 
-declare const wx: any
-
 const membershipStore = useMembershipStore()
 const assetStore = useAssetStore()
 const authStore = useAuthStore()

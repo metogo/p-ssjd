@@ -933,9 +933,15 @@ const totalValueDisplay = computed(() => {
   return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 })
 
+let _loadingPromise: Promise<void> | null = null
+
 async function loadAssets() {
   if (!authStore.isLoggedIn) return
-  await assetStore.fetchAssets()
+  if (!authStore.sessionChecked) return
+  if (_loadingPromise) return
+  _loadingPromise = assetStore.fetchAssets()
+  await _loadingPromise
+  _loadingPromise = null
 }
 
 async function handleRefresh() {
@@ -1212,6 +1218,14 @@ watch(() => authStore.isLoggedIn, (loggedIn) => {
   } else {
     // 登出时清空本地缓存，防止脏数据在下一个账号登录前残留
     assetStore.clearLocalCache()
+  }
+})
+
+// checkSession 完成后触发首次数据加载（解决冷启动时 SDK token 尚未恢复导致列表空白的问题）
+watch(() => authStore.sessionChecked, (checked) => {
+  if (checked && authStore.isLoggedIn) {
+    loadAssets()
+    membershipStore.fetchMembership()
   }
 })
 

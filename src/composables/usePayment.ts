@@ -1,3 +1,5 @@
+declare const wx: any
+
 import { ref } from 'vue'
 import { cloudApi } from '../api/cloud'
 import { useAuthStore } from '../stores/useAuthStore'
