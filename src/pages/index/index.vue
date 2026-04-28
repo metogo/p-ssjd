@@ -312,15 +312,8 @@
         </view>
       </view>
 
-      <!-- ═══ Tab 内容区（支持左右滑动切换）═══ -->
-      <swiper
-        class="tab-swiper"
-        :current="tabSwiperCurrent"
-        :duration="280"
-        :disable-touch="swiperTouchDisabled"
-        @change="onTabSwiperChange"
-      >
-        <swiper-item class="tab-swiper-item">
+      <!-- ═══ Tab 内容区（点击 tab 切换，避免横向滑动与行内左滑删除冲突）═══ -->
+      <view v-if="mainTab === 'asset'" class="tab-pane">
 
         <!-- ═══ 资产 Tab 内容 ═══ -->
         <scroll-view
@@ -445,8 +438,8 @@
         <view class="list-bottom-pad" />
       </scroll-view>
 
-        </swiper-item>
-        <swiper-item class="tab-swiper-item">
+      </view>
+      <view v-else class="tab-pane">
 
         <!-- ═══ 到期 Tab 内容 ═══ -->
         <scroll-view
@@ -550,8 +543,7 @@
         <view class="list-bottom-pad" />
       </scroll-view>
 
-        </swiper-item>
-      </swiper>
+      </view>
     </template>
 
     <!-- 付费墙 -->
@@ -665,16 +657,6 @@ function clearSearch() {
 // 切换 tab 时清空搜索
 function switchMainTab(tab: 'asset' | 'expiry') {
   mainTab.value = tab
-  searchQuery.value = ''
-}
-
-// swiper 联动：计算 current index 及响应滑动切换
-const tabSwiperCurrent = computed(() => mainTab.value === 'asset' ? 0 : 1)
-// 行内左滑（删除手势）期间禁用 swiper touch，避免两种横向手势冲突
-const swiperTouchDisabled = ref(false)
-function onTabSwiperChange(e: any) {
-  const idx = e.detail.current as number
-  mainTab.value = idx === 0 ? 'asset' : 'expiry'
   searchQuery.value = ''
 }
 
@@ -936,8 +918,10 @@ const totalValueDisplay = computed(() => {
 let _loadingPromise: Promise<void> | null = null
 
 async function loadAssets() {
+  // pinia-persist 在冷启动同步恢复 session/profile，access_token 立即可用，
+  // 无需等 checkSession() 异步完成 —— 否则 onShow 的首次加载会被卡住，
+  // 一旦 checkSession 走异常分支（清空 session）watch 也救不回来。
   if (!authStore.isLoggedIn) return
-  if (!authStore.sessionChecked) return
   if (_loadingPromise) return
   _loadingPromise = assetStore.fetchAssets()
   await _loadingPromise
@@ -1063,7 +1047,6 @@ function closeAllSwipes(exceptId?: string) {
 }
 
 function onSwipeStart(e: any, id: string) {
-  swiperTouchDisabled.value = true
   const touch = e.touches[0]
   _touchId = id
   _startX = touch.clientX
@@ -1102,7 +1085,6 @@ function onSwipeMove(e: any, id: string) {
 }
 
 function onSwipeEnd(id: string) {
-  swiperTouchDisabled.value = false
   if (_touchId !== id) return
   _touchId = ''
   swipeAnimating[id] = true
@@ -1117,7 +1099,6 @@ function onSwipeEnd(id: string) {
 }
 
 function onSwipeCancel(id: string) {
-  swiperTouchDisabled.value = false
   if (_touchId !== id) return
   _touchId = ''
   swipeAnimating[id] = true
@@ -2262,14 +2243,11 @@ onShareTimeline(() => ({
   font-weight: 500;
 }
 
-.tab-swiper {
+.tab-pane {
   flex: 1;
   min-height: 0;
-  overflow: hidden;
-}
-
-.tab-swiper-item {
-  height: 100%;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
 }
 

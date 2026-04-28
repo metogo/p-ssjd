@@ -241,8 +241,10 @@ const compareRows = [
   { name: '维护保养记录', free: '—', vip: true },
 ]
 
+// 统一保留两位小数，与微信支付弹窗的金额显示完全一致，
+// 避免 toFixed(1) 在带百分比优惠码时丢失"分"导致显示金额≠实付金额。
 const displayPrice = computed(() => ({
-  lifetime: (PLAN_PRICES.lifetime / 100).toFixed(1),
+  lifetime: (PLAN_PRICES.lifetime / 100).toFixed(2),
 }))
 
 const finalPrice = computed(() => {
@@ -264,7 +266,7 @@ const promoDiscountText = computed(() => {
 
 const buyBtnText = computed(() => {
   if (buying.value) return '处理中...'
-  const price = (finalPrice.value / 100).toFixed(finalPrice.value % 100 === 0 ? 0 : 1)
+  const price = (finalPrice.value / 100).toFixed(2)
   return `立即开通终身会员 ¥${price}`
 })
 

@@ -57,7 +57,8 @@ const emit = defineEmits<{ close: [] }>()
 const membershipStore = useMembershipStore()
 const info = computed(() => membershipStore.getPaywallInfo(props.scene))
 
-const lifetimePrice = computed(() => (PLAN_PRICES.lifetime / 100).toFixed(1))
+// 两位小数与微信支付弹窗保持一致，避免显示金额≠实付金额。
+const lifetimePrice = computed(() => (PLAN_PRICES.lifetime / 100).toFixed(2))
 const priceInt = computed(() => lifetimePrice.value.split('.')[0])
 const priceDec = computed(() => lifetimePrice.value.split('.')[1])
 

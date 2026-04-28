@@ -11,7 +11,7 @@ const FREE_ASSET_LIMIT = 5
 const FREE_EXPIRY_LIMIT = 5
 const FREE_AI_OCR_LIMIT = 3
 
-export const PLAN_PRICES: Record<string, number> = { lifetime: 2990 }
+export const PLAN_PRICES: Record<string, number> = { lifetime: 990 }
 export const PLAN_NAMES: Record<string, string> = { lifetime: '终身会员' }
 
 export const useMembershipStore = defineStore('membership', () => {

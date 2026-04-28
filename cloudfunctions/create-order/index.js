@@ -28,7 +28,7 @@ const supabaseAdmin = createClient(SUPABASE_URL, SUPABASE_SERVICE_KEY, {
 })
 
 const PLAN_CONFIG = {
-  lifetime: { amount_cents: 2990, desc: '数数家当 终身会员' },
+  lifetime: { amount_cents: 990, desc: '数数家当 终身会员' },
 }
 
 function generateNonce() {
